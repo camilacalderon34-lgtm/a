@@ -1,17 +1,29 @@
 """Pipeline configuration loaded from environment variables / .env file."""
 
+from pathlib import Path
 from typing import Literal, Optional
 
 from pydantic_settings import BaseSettings
+
+
+def _find_env_file() -> str:
+    """Search for .env file in current dir and parent directories."""
+    cwd = Path.cwd()
+    for directory in [cwd, *cwd.parents]:
+        env_path = directory / ".env"
+        if env_path.is_file():
+            return str(env_path)
+    return ".env"
 
 
 class Settings(BaseSettings):
     """All configurable values for the pipeline.
 
     Values are loaded from environment variables and/or a .env file.
+    Searches for .env in the current directory and parent directories.
     """
 
-    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
+    model_config = {"env_file": _find_env_file(), "env_file_encoding": "utf-8"}
 
     # --- LLM provider ---
     llm_provider: Literal["openai", "anthropic"] = "anthropic"
